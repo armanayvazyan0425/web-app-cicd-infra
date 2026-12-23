@@ -34,7 +34,9 @@ jobs:
           failure-threshold: error
 
       - name: Validate compose.yaml
-        run: docker compose --env-file .env.example -f compose.yaml config -q
+        run: |
+          cp .env.example .env
+          docker compose -f compose.yaml config -q
 
   build-and-push:
     needs: lint
