@@ -1,0 +1,33 @@
+name: Deploy to Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Тег образа из GHCR (latest или полный SHA коммита для отката)'
+        required: true
+        default: 'latest'
+        type: string
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Pull image and restart containers
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          cd /opt/web-app-cicd-infra
+          echo "Deploying image tag: $IMAGE_TAG"
+          docker compose pull
+          docker compose up -d
+          docker image prune -f
+
+      - name: Verify running containers
+        run: |
+          cd /opt/web-app-cicd-infra
+          docker compose ps
